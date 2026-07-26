@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Friendship Day! 💖</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: linear-gradient(135deg, #ffe5ec, #ffc2d1); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-x: hidden; text-align: center; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 400px; width: 100%; border: 3px solid #ff85a1; position: relative; }
+        h1 { color: #ff477e; font-size: 24px; margin-bottom: 10px; }
+        p { color: #6c757d; font-size: 14px; margin-bottom: 20px; }
+        .photo-frame { width: 100%; height: 360px; border-radius: 12px; background: #fff5f7; border: 2px dashed #ffb3c6; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 20px; position: relative; }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .placeholder-text { color: #ff85a1; font-weight: bold; padding: 20px; }
+        .message-box { min-height: 60px; font-size: 16px; color: #4a4a4a; font-style: italic; margin-bottom: 20px; padding: 10px; background: #fffafb; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .btn { background: #ff477e; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 15px rgba(255, 71, 126, 0.4); transition: transform 0.2s, background 0.2s; width: 100%; margin-bottom: 10px; }
+        .btn:active { transform: scale(0.95); background: #ff3366; }
+        .final-btn { background: linear-gradient(45deg, #ff4a75, #ff85a1); display: none; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        .heart { position: fixed; font-size: 24px; animation: floatUp 3s linear forwards; z-index: 999; pointer-events: none; }
+        @keyframes floatUp { 0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 1; } 100% { transform: translateY(-10vh) translateX(var(--custom-x)) scale(1.5); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1 id="main-title">Happy Friendship Day! 🌸</h1>
+        <p id="main-subtitle">To my absolute favorite person. Click below to look back at our best moments!</p>
+        
+        <div class="photo-frame" id="frame-area">
+            <div class="placeholder-text" id="placeholder">📸 Click the button to unlock a memory...</div>
+            <img id="memory-photo" src="" alt="Our Memory">
+        </div>
+
+        <div class="message-box" id="memory-text">
+            "Good times + Crazy friends = Amazing memories!"
+        </div>
+
+        <!-- Photo browsing button -->
+        <button class="btn" id="next-btn" onclick="nextMemory()">✨ Tap for Next Memory ✨</button>
+        
+        <!-- Secret final button (hidden at first) -->
+        <button class="btn final-btn" id="final-btn" onclick="showFinalMessage()">💌 Open My Letter For You 💌</button>
+    </div>
+
+    <script>
+     // 1. ADD YOUR PHOTOS AND CAPTIONS HERE
+const memories = [
+    {
+        photo: "https://i.postimg.cc/7bv92Df5/1000209888-(1).jpg",
+        message: "Our smiles say it all. Thank you for making every moment unforgettable. ❤️"
+    },
+    {
+        photo: "https://i.postimg.cc/JtwxkmGB/1000275764.jpg",
+        message: "Some memories never fade. This picture will always remind me of our beautiful friendship. 🌸"
+    },
+    {
+        photo: "https://i.postimg.cc/23pGZmVn/1000527126.jpg",
+        message: "Every time we're together, life feels a little brighter. Thank you for always being there. ✨"
+    },
+    {
+        photo: "https://i.postimg.cc/3WM1v7dp/1000527127.jpg",
+        message: "The little moments we spend together become the biggest memories in my heart. 💖"
+    },
+    {
+        photo: "https://i.postimg.cc/PNGywhPm/1000527128.jpg",
+        message: "Happy Friendship Day! Here's to countless more selfies, laughter, and unforgettable adventures together. 🫶"
+    }
+];
+
+        // 2. CUSTOMISE YOUR FINAL PARAGRAPH MESSAGE HERE
+        const finalSweetMessage = `Dear Bestie, My POOKIE MONI
+
+Happy Friendship Day! 💖
+
+Sometimes it's difficult to express how much a friendship means, but today I want to tell you that I'm truly grateful to have you in my life.
+
+Every selfie, every laugh, every conversation, and every memory we've shared has become a beautiful part of my journey.
+
+Thank you for always being there, for making ordinary days extraordinary, and for filling my life with happiness.
+
+No matter where life takes us, I hope our friendship remains just as strong, genuine, and full of laughter.
+
+May you always smile, achieve everything you dream of, and stay the wonderful person you are.
+
+Thank you for being my friend.
+
+Happy Friendship Day! 🌸❤️`;
+
+        let currentIndex = -1;
+        let viewedCount = 0;
+        let hasSeenAll = false;
+
+        function nextMemory() {
+            currentIndex = (currentIndex + 1) % memories.length;
+            viewedCount++;
+            
+            const current = memories[currentIndex];
+            
+            // Update photo and short message
+            document.getElementById('placeholder').style.display = 'none';
+            const imgElement = document.getElementById('memory-photo');
+            imgElement.src = current.photo;
+            imgElement.style.display = 'block';
+            
+            document.getElementById('memory-text').innerText = current.message;
+            
+            createHearts();
+
+            // Check if she has cycled through all photos at least once
+            if (viewedCount >= memories.length && !hasSeenAll) {
+                hasSeenAll = true;
+                // Reveal the secret final letter button
+                document.getElementById('final-btn').style.display = 'block';
+                // Update text to guide her
+                document.getElementById('next-btn').innerText = "🔄 Replay Memories";
+            }
+        }
+
+        function showFinalMessage() {
+            // Hide the photo layout to focus entirely on your letter
+            document.getElementById('frame-area').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('final-btn').style.display = 'none';
+            
+            // Transform the card layout for the final long message
+            document.getElementById('main-title').innerText = "My Letter to You 📝";
+            document.getElementById('main-subtitle').innerText = "From the bottom of my heart:";
+            
+            const msgBox = document.getElementById('memory-text');
+            msgBox.innerText = finalSweetMessage;
+            msgBox.style.fontSize = "18px";
+            msgBox.style.lineHeight = "1.6";
+            msgBox.style.background = "#fff0f3";
+            msgBox.style.padding = "20px";
+            
+            // Continuous heart explosion for celebration!
+            for (let i = 0; i < 3; i++) {
+                setTimeout(createHearts, i * 300);
+            }
+        }
+
+        function createHearts() {
+            for(let i = 0; i < 12; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerText = ['💖', '💝', '✨', '💕', '🌸', '👑'][Math.floor(Math.random() * 6)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.setProperty('--custom-x', (Math.random() * 200 - 100) + 'px');
+                heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 4000);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
